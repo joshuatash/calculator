@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scientific Calculator — Teaching Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8da;
+    --accent: #c84b2f;
+    --green: #2d6a4f;
+    --blue: #1a3a5c;
+    --gold: #d4a017;
+    --soft: #b8b0a0;
+    --card: #ffffff;
+    --border: #d0c8b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3.5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,0.03) 18px,
+      rgba(255,255,255,0.03) 19px
+    );
+  }
+  .header-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.1;
+    position: relative;
+    margin-bottom: 0.6rem;
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  header p {
+    font-size: 0.95rem;
+    color: rgba(245,240,232,0.6);
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── NAV TABS ── */
+  nav {
+    background: var(--cream);
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--soft);
+    padding: 1rem 2rem;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover, nav a.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(200,75,47,0.04);
+  }
+
+  /* ── LAYOUT ── */
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  section {
+    padding: 4.5rem 0;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+    line-height: 1.2;
+    margin-bottom: 1.2rem;
+    color: var(--ink);
+  }
+  .section-intro {
+    font-size: 1rem;
+    color: #555;
+    max-width: 600px;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── ALGORITHM STEPS ── */
+  .steps-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .step-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .step-card:hover {
+    box-shadow: 4px 4px 0 var(--ink);
+    border-color: var(--ink);
+  }
+
+  .step-num {
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    gap: 0.25rem;
+    padding: 1rem 0.5rem;
+  }
+  .step-num span {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .step-num.green { background: var(--green); }
+  .step-num.blue  { background: var(--blue); }
+  .step-num.red   { background: var(--accent); }
+
+  .step-body {
+    padding: 1.25rem 1.5rem;
+  }
+  .step-body h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+    color: var(--ink);
+  }
+  .step-body p {
+    font-size: 0.9rem;
+    color: #555;
+    line-height: 1.65;
+  }
+
+  /* sub-bullets */
+  .step-body ul {
+    margin-top: 0.6rem;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .step-body ul li {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink);
+    padding: 0.35rem 0.75rem;
+    background: var(--cream);
+    border-left: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .step-body ul li .op-num {
+    color: var(--accent);
+    font-weight: 700;
+    min-width: 16px;
+  }
+
+  /* case block */
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .case-item {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.65rem 0.9rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+  }
+  .case-item .case-label {
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .case-item .case-formula {
+    color: var(--ink);
+  }
+  .case-item.special {
+    border-color: var(--accent);
+    background: rgba(200,75,47,0.06);
+  }
+  .case-item.special .case-formula {
+    color: var(--accent);
+  }
+
+  /* ── FLOWCHART ── */
+  #flowchart { border-bottom: none; }
+
+  .flowchart-wrapper {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .flowchart-wrapper::before {
+    content: 'FLOWCHART';
+    position: absolute;
+    top: 1rem; left: 1.25rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--soft);
+  }
+  .flowchart-wrapper img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 3px;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: #555;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px;
+  }
+  .legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(245,240,232,0.45);
+    text-align: center;
+    padding: 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+  }
+  footer span { color: var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    nav a { padding: 0.8rem 1rem; font-size: 0.65rem; }
+    .step-card { grid-template-columns: 56px 1fr; }
+    .step-num span { font-size: 1.2rem; }
+    .case-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <p class="header-label">Teaching Module · CS Fundamentals</p>
+  <h1>Scientific <em>Calculator</em></h1>
+  <p>Algorithm design &amp; program flow — step by step.</p>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="#algorithm" class="active">Algorithm</a>
+  <a href="#flowchart">Flowchart</a>
+</nav>
+
+<!-- ═══════════════════════════ ALGORITHM ═══════════════════════════ -->
+<section id="algorithm">
+  <div class="wrapper">
+    <p class="section-label">Part 01</p>
+    <h2 class="section-title">Algorithm</h2>
+    <p class="section-intro">
+      A structured, step-by-step description of the logic that drives the Scientific Calculator program — from initialisation to termination.
+    </p>
+
+    <div class="steps-grid">
+
+      <!-- STEP 1 -->
+      <div class="step-card">
+        <div class="step-num">
+          <span>1</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Initialize Variables</h3>
+          <p>Declare all required variables before execution begins.</p>
+          <ul>
+            <li><span class="op-num">→</span> <code>choice</code> — integer</li>
+            <li><span class="op-num">→</span> <code>a</code>, <code>b</code>, <code>result</code> — real numbers</li>
+            <li><span class="op-num">→</span> Create Scanner (input) object</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-card">
+        <div class="step-num blue">
+          <span>2</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Start Program Loop</h3>
+          <p>Repeat all remaining steps continuously until the user chooses to exit (choice = 8).</p>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-card">
+        <div class="step-num green">
+          <span>3</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Display Menu</h3>
+          <p>Show the calculator title and the full list of available operations:</p>
+          <ul>
+            <li><span class="op-num">1</span> Addition</li>
+            <li><span class="op-num">2</span> Subtraction</li>
+            <li><span class="op-num">3</span> Division</li>
+            <li><span class="op-num">4</span> Multiplication</li>
+            <li><span class="op-num">5</span> Modulus</li>
+            <li><span class="op-num">6</span> Area of Rectangle</li>
+            <li><span class="op-num">7</span> Area of Circle</li>
+            <li><span class="op-num">8</span> Exit</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-card">
+        <div class="step-num">
+          <span>4</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Get User Choice</h3>
+          <p>Prompt the user to enter a number corresponding to their desired operation. Read and store the value into <code>choice</code>.</p>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step-card">
+        <div class="step-num red">
+          <span>5</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Check for Exit</h3>
+          <p><strong>IF</strong> choice = 8 <strong>THEN</strong> display <em>"Goodbye!"</em> and <strong>TERMINATE</strong> the program immediately.</p>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="step-card">
+        <div class="step-num blue">
+          <span>6</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Accept Input Values</h3>
+          <p>Collect the appropriate numbers based on the chosen operation:</p>
+          <ul>
+            <li><span class="op-num">1–5</span> Input first number <code>a</code> and second number <code>b</code></li>
+            <li><span class="op-num">6</span> Input length <code>a</code> and width <code>b</code> (Rectangle)</li>
+            <li><span class="op-num">7</span> Input radius <code>a</code> (Circle)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- STEP 7 -->
+      <div class="step-card">
+        <div class="step-num green">
+          <span>7</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Perform Calculation</h3>
+          <p>Use a selection structure (switch / case) to compute the result for each operation:</p>
+          <div class="case-grid">
+            <div class="case-item">
+              <span class="case-label">Case 1 · Addition</span>
+              <span class="case-formula">result = a + b</span>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Case 2 · Subtraction</span>
+              <span class="case-formula">result = a − b</span>
+            </div>
+            <div class="case-item special">
+              <span class="case-label">Case 3 · Division</span>
+              <span class="case-formula">IF b = 0 → "Cannot divide by zero"<br>ELSE result = a / b</span>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Case 4 · Multiplication</span>
+              <span class="case-formula">result = a × b</span>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Case 5 · Modulus</span>
+              <span class="case-formula">result = (int)a % (int)b</span>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Case 6 · Rectangle Area</span>
+              <span class="case-formula">result = a × b</span>
+            </div>
+            <div class="case-item">
+              <span class="case-label">Case 7 · Circle Area</span>
+              <span class="case-formula">result = π × a²</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 8 -->
+      <div class="step-card">
+        <div class="step-num">
+          <span>8</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Display Result</h3>
+          <p><strong>IF</strong> choice is between 1 and 7, display the computed result to the user: <em>"Result: [value]"</em>.</p>
+        </div>
+      </div>
+
+      <!-- STEP 9 -->
+      <div class="step-card">
+        <div class="step-num blue">
+          <span>9</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Pause Before Restart</h3>
+          <p>Prompt: <em>"Press Enter to return to menu…"</em> and wait for the user to press Enter before returning to the menu.</p>
+        </div>
+      </div>
+
+      <!-- STEP 10 -->
+      <div class="step-card">
+        <div class="step-num red">
+          <span>10</span>
+          STEP
+        </div>
+        <div class="step-body">
+          <h3>Repeat</h3>
+          <p>Return to <strong>Step 3</strong> and display the menu again, continuing the loop until the user selects option 8 to exit.</p>
+        </div>
+      </div>
+
+    </div><!-- /steps-grid -->
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FLOWCHART ═══════════════════════════ -->
+<section id="flowchart">
+  <div class="wrapper">
+    <p class="section-label">Part 02</p>
+    <h2 class="section-title">Flowchart</h2>
+    <p class="section-intro">
+      A visual representation of the algorithm — showing every decision point, branch, and loop that controls how the program runs.
+    </p>
+
+    <div class="flowchart-wrapper">
+      <img src="file_00000000203071fd8dca243b7f252367.png" alt="Scientific Calculator Flowchart showing the full program flow from START through menu display, user input, branching decisions, calculations, and back to the menu loop until EXIT.">
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#c84b2f; border-radius:50%;"></div>
+        Start / End
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#90be6d;"></div>
+        Process / Action
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#f9c74f; transform:rotate(45deg); border-radius:2px;"></div>
+        Decision
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#4895ef;"></div>
+        Input / Output
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#9b5de5;"></div>
+        Calculation Block
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  Scientific Calculator · Teaching Module &nbsp;|&nbsp; <span>Algorithm &amp; Flowchart</span>
+</footer>
+
+<script>
+  // Scroll-reveal
+  const sections = document.querySelectorAll('section');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  sections.forEach(s => observer.observe(s));
+
+  // Active nav highlight
+  const navLinks = document.querySelectorAll('nav a');
+  const sectionEls = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sectionEls.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
